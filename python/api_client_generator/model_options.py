@@ -33,7 +33,10 @@ if TYPE_CHECKING:
 ModelType = Literal["msgspec", "dataclass"]
 
 TEMPLATES_DIRECTORY: Final[Path] = Path(__file__).parent / "_private" / "templates"
-"""Custom datamodel-code-generator templates (dataclass fields keep their original JSON keys in metadata)."""
+"""
+Custom datamodel-code-generator templates (dataclass fields keep their original JSON keys in metadata, msgspec structs
+of schemas allowing additional properties accept unknown fields).
+"""
 ALIAS_METADATA_KEY: Final[str] = "alias"
 """
 Key of `dataclasses.field` metadata of dataclass fields renamed in Python (e.g. `from` -> `from_`) holding their JSON key
@@ -54,9 +57,9 @@ class GenerateKwargs(TypedDict):
     target_python_version: PythonVersion
     disable_timestamp: bool
     formatters: list[Formatter]
+    custom_template_dir: Path
     base_class: NotRequired[str]
     keyword_only: NotRequired[bool]
-    custom_template_dir: NotRequired[Path]
     use_schema_description: NotRequired[bool]
     aliases: NotRequired[dict[str, str]]
     extra_template_data: NotRequired[defaultdict[str, dict[str, str]]]
@@ -86,6 +89,11 @@ class ModelOptions:
         reserved_field_names: Names which cannot be names of fields (e.g. methods of `base_class`, see
                               `hive_variants.HIVE_MODEL_METHODS`) - such fields get a trailing underscore, like Python
                               keywords, and keep their JSON key as an alias.
+
+    Notes:
+        msgspec structs of object schemas with `additionalProperties: true` or an `additionalProperties` schema accept
+        unknown fields (`forbid_unknown_fields=False`), even when `base_class` forbids them. Other structs keep the
+        behaviour of `base_class`. Dataclasses are not validated, so they need no such option.
 
     Raises:
         ValueError: If `frozen` is given for `msgspec` models.
@@ -129,13 +137,13 @@ class ModelOptions:
             "target_python_version": PythonVersion.PY_311,
             "disable_timestamp": True,  # the same definition gives the same modules
             "formatters": [],  # generated modules are formatted with ruff afterwards
+            "custom_template_dir": TEMPLATES_DIRECTORY,
         }
         if self.base_class is not None:
             kwargs["base_class"] = self.base_class
         if self.kw_only:
             kwargs["keyword_only"] = True
         if self.model_type == "dataclass":
-            kwargs["custom_template_dir"] = TEMPLATES_DIRECTORY
             kwargs["use_schema_description"] = True
             kwargs["extra_template_data"] = defaultdict(dict, {ALL_MODEL: {"alias_metadata_key": ALIAS_METADATA_KEY}})
         if self.frozen:
