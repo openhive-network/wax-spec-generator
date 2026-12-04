@@ -28,6 +28,7 @@ image: "${PYTHON_IMAGE}"
 default:
   tags:
     - public-runner-docker
+    - $RUNNER_TRUST
 
 lint:
   stage: .pre
