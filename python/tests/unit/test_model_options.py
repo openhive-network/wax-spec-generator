@@ -597,3 +597,78 @@ def test_dataclass_template_is_the_template_of_datamodel_code_generator_with_ali
 
     # ASSERT
     assert reverted == upstream.read_text()
+
+
+def test_msgspec_template_is_the_template_of_datamodel_code_generator_allowing_additional_properties() -> None:
+    """The copied template has to be updated with the template of datamodel-code-generator when it changes."""
+    # ARRANGE
+    upstream = Path(datamodel_code_generator.__file__).parent / "model" / "template" / "msgspec.jinja2"
+    template = (TEMPLATES_DIRECTORY / "msgspec.jinja2").read_text()
+    prefix_end = "{%- endif -%}\n"
+
+    # ACT
+    without_prefix = template[template.index(prefix_end) + len(prefix_end) :]
+
+    # ASSERT
+    assert without_prefix == upstream.read_text()
+
+
+ADDITIONAL_PROPERTIES = definition(
+    {
+        "open": {"type": "object", "properties": {"name": {"type": "string"}}, "additionalProperties": True},
+        "open_typed": {
+            "type": "object",
+            "properties": {"name": {"type": "string"}},
+            "additionalProperties": {"type": "string"},
+        },
+        "peer": {
+            "type": "object",
+            "properties": {
+                "info": {"type": "object", "properties": {"name": {"type": "string"}}, "additionalProperties": True}
+            },
+        },
+        "plain": {"type": "object", "properties": {"name": {"type": "string"}}},
+        "closed": {"type": "object", "properties": {"name": {"type": "string"}}, "additionalProperties": False},
+    }
+)
+
+
+def test_msgspec_structs_of_schemas_with_additional_properties_accept_unknown_fields(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # ARRANGE
+    (tmp_path / "strict_base.py").write_text(
+        "import msgspec\n\n\nclass StrictStruct(msgspec.Struct, forbid_unknown_fields=True):\n    pass\n"
+    )
+    monkeypatch.syspath_prepend(str(tmp_path))
+    payload = b'{"name": "alice", "unknown": "x"}'
+
+    # ACT
+    output = generate_models(tmp_path, ADDITIONAL_PROPERTIES, ModelOptions(base_class="strict_base.StrictStruct"))
+    models = import_module(output, monkeypatch)
+
+    # ASSERT
+    for open_model in (models.Open, models.OpenTyped, models.Info):
+        assert msgspec.json.decode(payload, type=open_model).name == "alice", open_model.__name__
+    assert msgspec.json.decode(b'{"info": {"name": "alice", "unknown": 1}}', type=models.Peer).info.name == "alice"
+    for strict_model in (models.Plain, models.Closed, models.Peer):
+        with pytest.raises(msgspec.ValidationError, match="unknown"):
+            msgspec.json.decode(payload, type=strict_model)
+
+
+def test_only_structs_of_schemas_with_additional_properties_get_class_keywords(tmp_path: Path) -> None:
+    # ACT
+    output = generate_models(tmp_path, ADDITIONAL_PROPERTIES, ModelOptions(base_class="strict_base.StrictStruct"))
+
+    # ASSERT
+    keywords = {
+        name: [ast.unparse(keyword) for keyword in node.keywords] for name, node in classes(output.read_text()).items()
+    }
+    assert keywords == {
+        "Open": ["forbid_unknown_fields=False"],
+        "OpenTyped": ["forbid_unknown_fields=False"],
+        "Info": ["forbid_unknown_fields=False"],
+        "Peer": [],
+        "Plain": [],
+        "Closed": [],
+    }
