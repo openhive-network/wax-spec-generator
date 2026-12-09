@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from functools import cached_property
-from typing import TYPE_CHECKING, Literal, Protocol, Self, cast, runtime_checkable
+from typing import TYPE_CHECKING, Generic, Literal, Protocol, Self, TypeVar, cast, runtime_checkable
 
 from hiveio_api_client._communication.jsonrpc import JSONRPCRequest, jsonrpc_id
 
@@ -13,6 +13,11 @@ if TYPE_CHECKING:
     from datetime import timedelta
 
     from hiveio_api_client._communication.url import HttpUrl
+
+# not in the syntax of PEP 695: get_type_hints() of Python 3.12.0 - 3.12.3 cannot resolve it (CPython gh-114053)
+RequestCallbackT = TypeVar("RequestCallbackT")
+ResponseCallbackT = TypeVar("ResponseCallbackT")
+ErrorCallbackT = TypeVar("ErrorCallbackT")
 
 
 Methods = Literal["GET", "POST", "PUT"]
@@ -162,7 +167,7 @@ AsyncCallback = AsyncRequestCallback | AsyncResponseCallback | AsyncErrorCallbac
 
 
 @dataclass
-class _Stages[RequestCallbackT, ResponseCallbackT, ErrorCallbackT]:
+class _Stages(Generic[RequestCallbackT, ResponseCallbackT, ErrorCallbackT]):
     """Callbacks of the stages of a request (see `Callbacks`)."""
 
     prepare_request: list[RequestCallbackT] = field(default_factory=list)

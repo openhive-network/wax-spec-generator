@@ -41,6 +41,8 @@ R = TypeVar("R")
 HandleT = TypeVar("HandleT", bound=SyncSendable | AsyncSendable)
 SyncApiT = TypeVar("SyncApiT", bound="AbstractSyncApi")
 AsyncApiT = TypeVar("AsyncApiT", bound="AbstractAsyncApi")
+# not in the syntax of PEP 695: get_type_hints() of Python 3.12.0 - 3.12.3 cannot resolve it (CPython gh-114053)
+CallbacksT = TypeVar("CallbacksT", Callbacks, AsyncCallbacks)
 
 RegisteredApisT = defaultdict[bool, defaultdict[str, set[str]]]
 ApiArgumentsToSerialize = tuple[tuple[object, ...], dict[str, object]]
@@ -64,7 +66,7 @@ def _convert_pascal_case_to_sneak_case(pascal_case_input: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", "_", pascal_case_input).lower()
 
 
-class _ApiCallbacks[CallbacksT: (Callbacks, AsyncCallbacks)]:
+class _ApiCallbacks(Generic[CallbacksT]):
     """Callbacks of an API (`root`) and of its endpoints, joined with the callbacks of its collection for a request."""
 
     def __init__(self, callbacks_type: type[CallbacksT]) -> None:
