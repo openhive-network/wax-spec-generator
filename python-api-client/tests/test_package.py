@@ -57,3 +57,26 @@ def test_package_source_does_not_import_foreign_packages() -> None:
     foreign = {(file, module) for file, module in imported if module.split(".")[0] in FOREIGN_PACKAGES}
     assert foreign == set()
     assert any(module == "msgspec" for _, module in imported), "The scan has to see imports of the package"
+
+
+def test_package_declares_no_type_parameters_of_classes_and_functions_in_the_syntax_of_pep_695() -> None:
+    """
+    `typing.get_type_hints()` of Python 3.12.0 - 3.12.3 (e.g. Ubuntu 24.04) cannot resolve type parameters of classes
+    and functions in the syntax of PEP 695 (`class C[T]`, `def f[T]`) under `from __future__ import annotations`
+    (CPython gh-114053) - with `class _Stages[...]` it raised `NameError` for `Callbacks` and `AsyncCallbacks`. CI runs
+    a newer Python, so the source is checked. Type aliases (`type A = ...`) are not affected.
+    """
+    # ARRANGE
+    modules = sorted(PACKAGE_DIRECTORY.rglob("*.py"))
+
+    # ACT
+    places = [
+        f"{module.relative_to(PACKAGE_DIRECTORY)}:{node.lineno} {node.name}"
+        for module in modules
+        for node in ast.walk(ast.parse(module.read_text(), filename=str(module)))
+        if isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) and node.type_params
+    ]
+
+    # ASSERT
+    assert modules, PACKAGE_DIRECTORY
+    assert not places, "\n".join(places)
