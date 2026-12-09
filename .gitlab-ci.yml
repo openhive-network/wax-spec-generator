@@ -339,3 +339,18 @@ deploy_runtime_wheel_to_gitlab:
     - job: build_runtime_wheel
     - job: python_api_package_smoke_test
   when: on_success
+
+# hiveio-api-client on PyPI: hiveio-api and hiveio-beekeepy require it, so a release of them installs from PyPI only
+# with this package there. The template runs it in pipelines of protected tags, by hand; it uploads the wheel of
+# build_runtime_wheel - the version it computes is the same as the build's (clean checkout, the same tag).
+deploy_runtime_wheel_to_pypi:
+  stage: deploy
+  extends:
+    - .deploy_wheel_to_pypi_template
+    - .python_wheel_clean_checkout
+  variables:
+    PYPROJECT_DIR: "${CI_PROJECT_DIR}/python-api-client"
+  needs:
+    - job: runtime_tests
+    - job: build_runtime_wheel
+    - job: python_api_package_smoke_test
