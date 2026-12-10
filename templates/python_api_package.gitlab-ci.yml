@@ -1,8 +1,8 @@
 # Python API client package of an app - generated from its swagger JSON, built, tested and published.
 #
-# The app supplies no pyproject or lockfile: the generator and the runtime package (hiveio-api-client) versions are
+# The app supplies no pyproject or lockfile: the generator and the runtime package (hiveio-api-client-runtime) versions are
 # pinned below, the client subclasses `hiveio_api_client.AbstractAsyncApi` and the wheel depends only on
-# hiveio-api-client (no beekeepy, no hiveio-api).
+# hiveio-api-client-runtime (no beekeepy, no hiveio-api).
 #
 # Requires common-ci-configuration's templates/python_projects.gitlab-ci.yml (`PYTHON_IMAGE`). Usage in an app:
 #
@@ -122,7 +122,7 @@
 
       [tool.poetry.dependencies]
       python = ">=3.12,<4"
-      hiveio-api-client = "${PYTHON_API_CLIENT_RUNTIME_REQUIREMENT}"
+      hiveio-api-client-runtime = "${PYTHON_API_CLIENT_RUNTIME_REQUIREMENT}"
 
       [tool.poetry-dynamic-versioning]
       enable = true
@@ -221,8 +221,8 @@
       if "dirty" in package_version:
           errors.append(f"The version of the package {package_version} is dirty - the work tree of the build was modified")
       installed = {normalized(distribution.metadata["Name"]) for distribution in distributions()}
-      if "hiveio-api-client" not in installed:
-          errors.append("hiveio-api-client (the runtime package) is not installed with the package")
+      if "hiveio-api-client-runtime" not in installed:
+          errors.append("hiveio-api-client-runtime (the runtime package) is not installed with the package")
       if forbidden := installed & {"hiveio-beekeepy", "hiveio-api", "hiveio-schemas"}:
           errors.append(f"The package pulls dependencies it must not have: {sorted(forbidden)}")
       print(f"{package} {package_version}, installed distributions: {sorted(installed)}")

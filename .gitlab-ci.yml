@@ -139,8 +139,8 @@ python_api_package_smoke_generate:
   before_script:
     - !reference [.python_api_package_base, before_script]
     - export PYTHON_API_GENERATOR_REQUIREMENT="$(ls "${CI_PROJECT_DIR}"/python/dist/hiveio_api_client_generator-*.whl)"
-    - RUNTIME_WHEEL="$(basename "$(ls "${CI_PROJECT_DIR}"/python-api-client/dist/hiveio_api_client-*.whl)")"
-    - RUNTIME_VERSION="$(echo "${RUNTIME_WHEEL}" | sed -E 's/^hiveio_api_client-(.+)-py3-none-any\.whl$/\1/')"
+    - RUNTIME_WHEEL="$(basename "$(ls "${CI_PROJECT_DIR}"/python-api-client/dist/hiveio_api_client_runtime-*.whl)")"
+    - RUNTIME_VERSION="$(echo "${RUNTIME_WHEEL}" | sed -E 's/^hiveio_api_client_runtime-(.+)-py3-none-any\.whl$/\1/')"
     - export PYTHON_API_CLIENT_RUNTIME_REQUIREMENT="==${RUNTIME_VERSION}"
 
 # The template's pinned generator (not the one of this pipeline) must give distinct names to REST paths that differ
@@ -340,7 +340,7 @@ deploy_runtime_wheel_to_gitlab:
     - job: python_api_package_smoke_test
   when: on_success
 
-# hiveio-api-client on PyPI: hiveio-api and hiveio-beekeepy require it, so a release of them installs from PyPI only
+# hiveio-api-client-runtime on PyPI: hiveio-api and hiveio-beekeepy require it, so a release of them installs from PyPI only
 # with this package there. The template runs it in pipelines of protected tags, by hand; it uploads the wheel of
 # build_runtime_wheel - the version it computes is the same as the build's (clean checkout, the same tag).
 deploy_runtime_wheel_to_pypi:

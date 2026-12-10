@@ -7,7 +7,7 @@ build-backend = "poetry_dynamic_versioning.backend"
 
 
 [tool.poetry]
-name = "hiveio-api-client"
+name = "hiveio-api-client-runtime"
 version = "0.0.0"
 description = "Runtime of generated Hive API clients - base classes of APIs and an HTTP transport"
 authors = []
