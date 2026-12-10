@@ -8,7 +8,7 @@ Wax-spec-generator generates typed API clients from OpenAPI/Swagger specificatio
 
 - **TypeScript/Node.js** (root level): Generates `.js` and `.d.ts` files for REST and JSON-RPC APIs
 - **Python** (`python/` directory): Generates Python API client classes for REST and JSON-RPC APIs
-- **Python runtime** (`python-api-client/` directory): `hiveio-api-client` (`hiveio_api_client`), the base classes generated Python clients subclass and a minimal HTTP transport; a separate Poetry project depending only on msgspec
+- **Python runtime** (`python-api-client/` directory): `hiveio-api-client-runtime` (`hiveio_api_client`), the base classes generated Python clients subclass and a minimal HTTP transport; a separate Poetry project depending only on msgspec
 - **CI template** (`templates/python_api_package.gitlab-ci.yml`): hidden jobs apps extend to generate, build, test and publish their Python client package
 
 ## Commands
