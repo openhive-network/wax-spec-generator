@@ -327,11 +327,14 @@ class AbstractAsyncApi(AbstractApi[AsyncSendable]):
                 params=this._serialize_params((args_, kwargs_)),
                 id_=this._owner._id_for_jsonrpc_request(),
             )
-            return await this._async_send_request(
-                wrapped_function_name,
-                method="POST",
-                expected_type=get_type_hints(wrapped_function)["return"],
-                data=data,
+            return cast(
+                "R",
+                await this._async_send_request(
+                    wrapped_function_name,
+                    method="POST",
+                    expected_type=get_type_hints(wrapped_function)["return"],
+                    data=data,
+                ),
             )
 
         return Endpoint(impl, AbstractAsyncApi._endpoint_callbacks)
