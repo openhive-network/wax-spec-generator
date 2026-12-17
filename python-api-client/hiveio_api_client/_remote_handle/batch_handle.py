@@ -16,7 +16,7 @@ from hiveio_api_client.exceptions import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Mapping
+    from collections.abc import Callable, Iterable, Iterator, Mapping
     from types import TracebackType
 
     from hiveio_api_client._communication.abc.communicator_models import Methods, Response
@@ -65,7 +65,7 @@ class _DelayedResult:
         return self._resolved()[key]
 
     def __iter__(self) -> Iterator[Any]:
-        return iter(self._resolved())
+        return iter(cast("Iterable[Any]", self._resolved()))
 
     def __len__(self) -> int:
         return len(self._resolved())

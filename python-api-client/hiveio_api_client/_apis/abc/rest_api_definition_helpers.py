@@ -86,15 +86,18 @@ class AsyncRestApiDefinitionHelper:
 
         @wraps(wrapped_function)
         async def _impl(this: AsyncApiT, /, *args: P.args, **kwargs: P.kwargs) -> R:
-            return await this._async_send_request(
-                wrapped_function.__name__,
-                method=method,
-                expected_type=expected_type,
-                url=this.prepare_rest_url(
-                    positional_args=list(args),
-                    query_args=dict(kwargs),
-                    api_type_hints=type_hints,
-                    api_orig_path=path,
+            return cast(
+                "R",
+                await this._async_send_request(
+                    wrapped_function.__name__,
+                    method=method,
+                    expected_type=expected_type,
+                    url=this.prepare_rest_url(
+                        positional_args=list(args),
+                        query_args=dict(kwargs),
+                        api_type_hints=type_hints,
+                        api_orig_path=path,
+                    ),
                 ),
             )
 
